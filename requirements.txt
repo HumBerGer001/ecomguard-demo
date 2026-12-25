@@ -1,0 +1,9 @@
+fastapi>=0.111.0
+uvicorn[standard]>=0.30.0
+pydantic>=2.7.0
+python-dotenv>=1.0.1
+python-multipart>=0.0.9
+langgraph>=0.2.60
+openai>=1.30.0
+redis>=5.0.0
+fakeredis>=2.23.0

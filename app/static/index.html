@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EcomGuard · 文玩拍卖电商合规智能审核平台</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%234f46e5'/%3E%3Cpath d='M12 4l6 2.6v4.3c0 3.9-2.4 7.1-6 8.6-3.6-1.5-6-4.7-6-8.6V6.6L12 4z' fill='none' stroke='white' stroke-width='1.6'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="/static/style.css" />
+  <link rel="stylesheet" href="/static/style-v2.css" />
+</head>
+<body>
+<!-- ================= Login ================= -->
+<div id="login-screen" class="login-screen">
+  <div class="login-visual">
+    <div class="login-visual-grid"></div>
+    <div class="login-glow glow-a"></div>
+    <div class="login-glow glow-b"></div>
+    <div class="login-brand">
+      <div class="brand-logo">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-2.8 8.3-7 10-4.2-1.7-7-5.5-7-10V6l7-3z"/><path d="M9.2 12.2l2 2 3.6-4"/></svg>
+      </div>
+      <span>EcomGuard</span>
+    </div>
+    <div class="login-hero">
+      <div class="login-eyebrow">AI COMPLIANCE OS · V1.0</div>
+      <h1>文玩拍卖电商<br /><span>合规智能审核平台</span></h1>
+      <p>四个 LangGraph Agent 协同，覆盖规则问答、拍品审查、资质审核与违规申诉；平台-商家两级租户隔离，AI 初筛 + 人工复核全链路可追溯。</p>
+      <div class="login-points">
+        <div><b>4</b><span>智能审核 Agent</span></div>
+        <div><b>15</b><span>文玩垂类目</span></div>
+        <div><b>35</b><span>FAQ 精准问答</span></div>
+        <div><b>HitL</b><span>人工复核闭环</span></div>
+      </div>
+    </div>
+    <div class="login-orbit">
+      <div class="orbit-ring ring-1"></div><div class="orbit-ring ring-2"></div>
+      <div class="orbit-core"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 3l7 3v5c0 4.5-2.8 8.3-7 10-4.2-1.7-7-5.5-7-10V6l7-3z"/><path d="M9.2 12.2l2 2 3.6-4"/></svg></div>
+      <div class="orbit-node n1">QA</div><div class="orbit-node n2">拍品</div><div class="orbit-node n3">资质</div><div class="orbit-node n4">申诉</div>
+    </div>
+    <div class="login-footnote">Demo Environment · 服务端 Session 权限隔离 · 无需密码</div>
+  </div>
+  <div class="login-panel">
+    <div class="login-card">
+      <div class="login-card-head">
+        <div class="login-card-badge">DEMO ACCESS</div>
+        <h2>登录工作台</h2>
+        <p>选择您的身份进入演示环境，商家与审核员拥有不同的功能界面与数据权限。</p>
+      </div>
+      <div class="role-switch" id="role-switch">
+        <button class="role-card active" data-role="merchant">
+          <span class="role-icon merchant"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 9l2-5h14l2 5v2a3 3 0 01-6 0 3 3 0 01-6 0 3 3 0 01-6 0V9z"/><path d="M5 13v7h14v-7M9 20v-5h6v5"/></svg></span>
+          <div><b>商家工作台</b><span>提交资质 / 拍品 / 申诉</span></div>
+        </button>
+        <button class="role-card" data-role="reviewer">
+          <span class="role-icon reviewer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l7 3v5c0 4.5-2.8 8.3-7 10-4.2-1.7-7-5.5-7-10V6l7-3z"/><path d="M9.2 12.2l2 2 3.6-4"/></svg></span>
+          <div><b>审核员工作台</b><span>全平台租户 / 任务审核</span></div>
+        </button>
+      </div>
+      <div id="merchant-login-fields" class="login-fields">
+        <label class="field">
+          <span>所属租户（平台）</span>
+          <select id="login-tenant" class="input"></select>
+        </label>
+        <label class="field">
+          <span>商家店铺</span>
+          <select id="login-merchant" class="input"></select>
+        </label>
+        <div class="login-tip">当前示例：T001 华东文玩拍卖平台 · M-10086 茗品滋补旗舰店</div>
+      </div>
+      <div id="reviewer-login-fields" class="login-fields hidden">
+        <div class="login-reviewer-note">
+          <b>平台审核员</b>
+          <p>可查看全部租户与商家店铺，接收资质审核、低分拍品复核、申诉证据审核等待办任务。</p>
+        </div>
+      </div>
+      <button id="login-submit" class="btn primary block login-submit">进入工作台
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </button>
+      <div class="login-meta">Demo 环境 · 无 JWT · 通过服务端 Session 做角色与租户隔离</div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= App ================= -->
+<div class="app-shell hidden" id="app-shell">
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-logo">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-2.8 8.3-7 10-4.2-1.7-7-5.5-7-10V6l7-3z"/><path d="M9.2 12.2l2 2 3.6-4"/></svg>
+      </div>
+      <div><div class="brand-name">EcomGuard</div><div class="brand-sub">Compliance Intelligence</div></div>
+    </div>
+
+    <div class="nav-label">工作台</div>
+    <nav class="nav-list">
+      <button class="nav-item active" data-view="overview" data-role="merchant">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+        <span>运行总览</span>
+      </button>
+      <button class="nav-item" data-view="unified" data-role="merchant">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.6L18.5 9l-4.7 1.4L12 15l-1.8-4.6L5.5 9l4.7-1.4L12 3z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15z"/><path d="M5 15l.7 1.8L7.5 18l-1.8.7L5 21l-.7-2.3L2.5 18l1.8-1.2L5 15z"/></svg>
+        <span>统一入口</span><em class="nav-badge">Orchestrator</em>
+      </button>
+      <button class="nav-item hidden" data-view="reviewer-overview" data-role="reviewer">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+        <span>审核工作台</span>
+      </button>
+      <button class="nav-item hidden" data-view="reviewer-inbox" data-role="reviewer">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5h13L22 12v7a2 2 0 01-2 2H4a2 2 0 01-2-2v-7z"/></svg>
+        <span>审核任务</span>
+        <em class="nav-badge amber" id="nav-reviewer-badge">0</em>
+      </button>
+      <div class="nav-label nav-label-inner" data-role="merchant">智能审核 Agent</div>
+      <button class="nav-item" data-view="qa" data-role="both">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 01-8.5 8.5 8.6 8.6 0 01-3.9-.9L3 21l1.9-5.6A8.4 8.4 0 0112.5 3 8.4 8.4 0 0121 11.5z"/><path d="M8.5 11.5h.01M12 11.5h.01M15.5 11.5h.01"/></svg>
+        <span>规则问答</span><em class="nav-badge">FAQ</em>
+      </button>
+      <button class="nav-item" data-view="listing" data-role="merchant">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 13.4l-7.2 7.2a2 2 0 01-2.8 0L3 13V3h10l7.6 7.6a2 2 0 010 2.8z"/><circle cx="7.5" cy="7.5" r="1.2"/></svg>
+        <span>拍品审查</span>
+      </button>
+      <button class="nav-item" data-view="qualification" data-role="merchant">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-2.8 8.3-7 10-4.2-1.7-7-5.5-7-10V6l7-3z"/><path d="M9.2 12.2l2 2 3.6-4"/></svg>
+        <span>资质审核</span>
+      </button>
+      <button class="nav-item" data-view="appeal" data-role="merchant">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>
+        <span>违规申诉</span><em class="nav-badge amber">5 阶段</em>
+      </button>
+      <button class="nav-item" data-view="mine" data-role="merchant">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6.5 8-6.5s8 2.5 8 6.5"/></svg>
+        <span>我的</span><em class="nav-badge">记录</em>
+      </button>
+    </nav>
+
+    <div class="sidebar-card">
+      <div class="sidebar-card-title"><span class="pulse-dot"></span> 系统状态</div>
+      <div class="sidebar-meta"><span>当前身份</span><b id="sidebar-role">—</b></div>
+      <div class="sidebar-meta"><span>租户</span><b id="sidebar-tenant">—</b></div>
+      <div class="sidebar-meta"><span>LLM</span><b id="sidebar-llm">DeepSeek</b></div>
+      <div class="sidebar-meta"><span>FAQ</span><b id="sidebar-faq">— 条</b></div>
+    </div>
+    <div class="sidebar-foot">Demo Environment · v1.3</div>
+  </aside>
+
+  <!-- Main -->
+  <main class="main">
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="crumb" id="crumb">EcomGuard / Overview</div>
+        <h1 id="page-title">运行总览</h1>
+      </div>
+      <div class="topbar-right">
+        <div class="status-pill live" id="live-pill"><span class="dot"></span><span>实时同步</span></div>
+        <div class="status-pill" id="llm-pill"><span class="dot"></span><span id="llm-pill-text">DeepSeek 已连接</span></div>
+        <div class="user-chip">
+          <div class="avatar" id="user-avatar">商</div>
+          <div class="user-meta"><b id="user-name">—</b><span id="user-sub">—</span></div>
+        </div>
+        <button id="logout-btn" class="btn ghost small">退出</button>
+      </div>
+    </header>
+
+    <div class="content">
+      <!-- ================= Merchant Overview ================= -->
+      <section id="view-overview" class="view active">
+        <div class="hero">
+          <div class="hero-grid"></div>
+          <div class="hero-glow hero-glow-a"></div>
+          <div class="hero-glow hero-glow-b"></div>
+          <div class="hero-content">
+            <div class="hero-eyebrow"><span class="hero-badge">AI COMPLIANCE OS</span> 文玩艺术品拍卖 · 商家治理</div>
+            <h2>让每一件拍品的合规审核<br /><span>可解释、可追溯、可复核</span></h2>
+            <p>四个 LangGraph Agent 协同工作：规则问答、拍品发布审查、商家资质审核、违规申诉整改。Redis 精确匹配规则问答，DeepSeek 驱动语义审查，HitL 人工复核兜住高风险决策。</p>
+            <div class="hero-chips">
+              <span class="hero-chip">✦ 4 个 LangGraph Agent</span>
+              <span class="hero-chip">✦ Redis 35 条 FAQ</span>
+              <span class="hero-chip">✦ HitL interrupt / resume</span>
+              <span class="hero-chip">✦ DeepSeek 驱动</span>
+            </div>
+          </div>
+          <div class="hero-visual">
+            <div class="orbit">
+              <div class="orbit-ring ring-1"></div><div class="orbit-ring ring-2"></div><div class="orbit-ring ring-3"></div>
+              <div class="orbit-core"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 3l7 3v5c0 4.5-2.8 8.3-7 10-4.2-1.7-7-5.5-7-10V6l7-3z"/><path d="M9.2 12.2l2 2 3.6-4"/></svg><span>EcomGuard</span></div>
+              <div class="orbit-node n1">QA</div><div class="orbit-node n2">拍品</div><div class="orbit-node n3">资质</div><div class="orbit-node n4">申诉</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-top"><span class="kpi-icon indigo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg></span><span class="kpi-trend up">Redis 精准匹配</span></div>
+            <div class="kpi-value" id="kpi-faq">—</div><div class="kpi-label">FAQ 问答对</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-top"><span class="kpi-icon emerald"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 6L9 17l-5-5"/></svg></span><span class="kpi-trend up">AI 初筛</span></div>
+            <div class="kpi-value">90<span class="unit">%</span></div><div class="kpi-label">拍品违规召回率</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-top"><span class="kpi-icon amber"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span class="kpi-trend">平均耗时</span></div>
+            <div class="kpi-value">20<span class="unit">s</span></div><div class="kpi-label">AI 初筛审核时长</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-top"><span class="kpi-icon violet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="6" rx="2"/><rect x="3" y="14" width="18" height="6" rx="2"/><circle cx="7" cy="7" r="1"/><circle cx="7" cy="17" r="1"/></svg></span><span class="kpi-trend">LangGraph</span></div>
+            <div class="kpi-value">4</div><div class="kpi-label">智能审核 Agent</div>
+          </div>
+        </div>
+
+        <div class="charts-grid">
+          <div class="card chart-card">
+            <div class="card-head small"><span>合规能力雷达</span><span class="mini-tag purple">实时指标</span></div>
+            <div id="merchant-radar" class="chart-body"></div>
+          </div>
+          <div class="card chart-card">
+            <div class="card-head small"><span>近 7 日审核趋势</span><span class="mini-tag green">Trend</span></div>
+            <div id="merchant-trend" class="chart-body"></div>
+          </div>
+        </div>
+
+        <div class="section-head">
+          <div><h3>智能审核工作台</h3><p>选择要演示的 Agent，查看完整的审核链路与结果</p></div>
+          <span class="section-meta" id="overview-count">审核记录 — 条</span>
+        </div>
+
+        <div class="feature-grid">
+          <article class="feature-card" data-goto="qa">
+            <div class="feature-icon indigo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 11.5a8.4 8.4 0 01-8.5 8.5 8.6 8.6 0 01-3.9-.9L3 21l1.9-5.6A8.4 8.4 0 0112.5 3 8.4 8.4 0 0121 11.5z"/></svg></div>
+            <div class="feature-body"><h4>规则问答 <span class="mini-tag green">FAQ 精确匹配</span></h4><p>商家/审核员查平台规则，Redis 问答对精准匹配，未命中时由大模型给出通用回答并提示以平台规则为准。</p><div class="feature-foot"><span>查看演示</span><span class="arrow">→</span></div></div>
+          </article>
+          <article class="feature-card" data-goto="listing">
+            <div class="feature-icon violet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20.6 13.4l-7.2 7.2a2 2 0 01-2.8 0L3 13V3h10l7.6 7.6a2 2 0 010 2.8z"/><circle cx="7.5" cy="7.5" r="1.2"/></svg></div>
+            <div class="feature-body"><h4>拍品发布审查 <span class="mini-tag purple">六维评分</span></h4><p>规则轨 + 语义轨 + 证书轨，六维合规评分、违规定位到标题/图片/详情句，低分与高风险转审核员。</p><div class="feature-foot"><span>查看演示</span><span class="arrow">→</span></div></div>
+          </article>
+          <article class="feature-card" data-goto="qualification">
+            <div class="feature-icon emerald"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l7 3v5c0 4.5-2.8 8.3-7 10-4.2-1.7-7-5.5-7-10V6l7-3z"/><path d="M9.2 12.2l2 2 3.6-4"/></svg></div>
+            <div class="feature-body"><h4>商家资质审核 <span class="mini-tag amber">AI 初筛 + HitL</span></h4><p>上传营业执照/许可证/授权书/质检报告，三轨 AI 初筛；通过后进入审核员确认，interrupt 暂停 / Command(resume) 恢复。</p><div class="feature-foot"><span>查看演示</span><span class="arrow">→</span></div></div>
+          </article>
+          <article class="feature-card" data-goto="appeal">
+            <div class="feature-icon rose"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg></div>
+            <div class="feature-body"><h4>违规申诉整改 <span class="mini-tag rose">五阶段状态机</span></h4><p>通知解读 → 证据提交 → 事实核验 → 整改方案 → 复核报告，证据上传卡片 + 审核员终审。</p><div class="feature-foot"><span>查看演示</span><span class="arrow">→</span></div></div>
+          </article>
+        </div>
+
+        <div class="overview-bottom">
+          <div class="card system-card">
+            <div class="card-head small"><span>Agent 运行状态</span><span class="status-pill mini"><span class="dot"></span>全部在线</span></div>
+            <div class="agent-status-list">
+              <div class="agent-status-row"><span class="agent-dot indigo"></span><b>Policy QA Agent</b><span>FAQ 精确匹配 + LLM 通用回答</span><em class="state ok">运行中</em></div>
+              <div class="agent-status-row"><span class="agent-dot violet"></span><b>Listing Review Agent</b><span>OCR 解析 + 六维合规评分 + 违规定位</span><em class="state ok">运行中</em></div>
+              <div class="agent-status-row"><span class="agent-dot emerald"></span><b>Qualification Audit Agent</b><span>三轨初筛 + interrupt/resume</span><em class="state ok">运行中</em></div>
+              <div class="agent-status-row"><span class="agent-dot amber"></span><b>Appeal Agent</b><span>五阶段状态机 + 证据上传审核</span><em class="state ok">运行中</em></div>
+            </div>
+          </div>
+          <div class="card infra-card">
+            <div class="card-head small"><span>技术栈与数据</span></div>
+            <div class="infra-grid">
+              <div><span>编排</span><b>LangGraph</b></div>
+              <div><span>LLM</span><b id="infra-llm">DeepSeek</b></div>
+              <div><span>规则问答</span><b>Redis / fakeredis</b></div>
+              <div><span>业务状态</span><b>Redis + 本地备份</b></div>
+              <div><span>流式/接口</span><b>FastAPI</b></div>
+              <div><span>人工复核</span><b>MemorySaver</b></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= Unified Entry (Orchestrator) ================= -->
+      <section id="view-unified" class="view">
+        <div class="page-head">
+          <div><h2>统一治理入口</h2><p>Orchestrator 统一意图路由：四类治理业务收敛到一个入口，支持单 Agent 直达与「资质审核 → 拍品审查」Pipeline 串联</p></div>
+          <span class="pill-soft purple">● 六标签意图路由 · 统一契约</span>
+        </div>
+        <div class="unified-layout equal-panels">
+          <div class="card chat-card unified-chat-card">
+            <div class="card-head">
+              <div class="chat-title"><div class="agent-avatar indigo">O</div><div><b>EcomGuard 治理助手</b><span>Orchestrator · 统一入口 · 规则拦截 / LLM 路由 / Pipeline</span></div></div>
+              <span class="online-tag"><span class="pulse-dot"></span> 在线</span>
+            </div>
+            <div class="chat-messages" id="unified-messages"></div>
+            <div class="chat-suggest" id="unified-suggest"></div>
+            <div class="chat-input-row">
+              <input id="unified-input" class="input" placeholder="输入治理诉求，例如：我要入驻和田玉并发布拍品" autocomplete="off" />
+              <button id="unified-send" class="btn primary">发送<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg></button>
+            </div>
+          </div>
+          <div class="unified-side equal-side">
+            <div class="card orchestrator-card">
+              <div class="card-head small"><span>Orchestrator 决策面板</span><span class="mini-tag purple">Routing Trace</span></div>
+              <div id="unified-decision" class="unified-decision">
+                <div class="empty-small">发送一条诉求后，这里会显示路由决策、统一请求契约与执行 trace。</div>
+              </div>
+            </div>
+            <div class="card direct-card">
+              <div class="card-head small"><span>单 Agent 直达</span><span class="mini-tag">Direct</span></div>
+              <div class="direct-grid">
+                <button class="direct-item" data-direct="qa"><b>规则问答</b><span>policy_qa · 直接回答</span></button>
+                <button class="direct-item" data-direct="listing"><b>拍品审查</b><span>listing_review · 业务页引导</span></button>
+                <button class="direct-item" data-direct="qualification"><b>资质审核</b><span>qualification_audit · 业务页引导</span></button>
+                <button class="direct-item" data-direct="appeal"><b>违规申诉</b><span>appeal · 业务页引导</span></button>
+              </div>
+            </div>
+            <div class="card pipeline-card">
+              <div class="card-head small"><span>Pipeline 串联</span><span class="mini-tag amber">资质审核 → 拍品审查</span></div>
+              <div class="pipeline-scenarios" id="unified-pipeline-scenarios">
+                <button class="pipeline-scenario" data-scenario="jade_new">
+                  <b>和田玉 · 新类目串联</b>
+                  <span>资质 AI 初筛 → 审核员确认 → 自动续跑拍品审查</span>
+                </button>
+                <button class="pipeline-scenario" data-scenario="food_direct">
+                  <b>滋补营养品 · 已获批直达</b>
+                  <span>复用已获批资质 → 直接进入拍品审查（低分转审核员）</span>
+                </button>
+                <button class="pipeline-scenario" data-scenario="luxury_fail">
+                  <b>奢侈品 · 初筛失败中断</b>
+                  <span>跨文档主体不一致 → 第一步拦截，不进入拍品审查</span>
+                </button>
+              </div>
+              <div class="pipeline-tip">未获批类目会自动走完「资质初筛 → 审核员确认 → 自动续跑拍品审查」；已获批类目复用资质直接进入第二步。</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= QA ================= -->
+      <section id="view-qa" class="view">
+        <div class="page-head">
+          <div><h2>规则问答 Agent</h2><p>Redis 问答对精确匹配，未命中时由大模型给出通用回答并明确提示以平台规则为准</p></div>
+          <span class="pill-soft green">● 精确匹配模式</span>
+        </div>
+        <div class="qa-layout equal-panels">
+          <div class="card chat-card">
+            <div class="card-head">
+              <div class="chat-title"><div class="agent-avatar indigo">Q</div><div><b>合规规则助手</b><span>规则问答 · FAQ 精确匹配</span></div></div>
+              <span class="online-tag"><span class="pulse-dot"></span> 在线</span>
+            </div>
+            <div class="chat-messages" id="qa-messages">
+              <div class="msg assistant">
+                <div class="msg-avatar indigo">Q</div>
+                <div class="msg-body"><div class="msg-bubble">您好，我是平台规则问答助手。您可以问我入驻资质、类目准入、违规处罚、申诉流程等问题。我会优先在 Redis 问答库中精确匹配，未命中时给出通用回答并提示以平台规则为准。</div><div class="msg-meta"><span>规则问答 Agent</span><span>刚刚</span></div></div>
+              </div>
+            </div>
+            <div class="chat-suggest" id="qa-suggest"></div>
+            <div class="chat-input-row">
+              <input id="qa-input" class="input" placeholder="输入问题，例如：滋补营养品需要什么资质？" autocomplete="off" />
+              <button id="qa-send" class="btn primary">发送<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg></button>
+            </div>
+          </div>
+          <div class="qa-side equal-side">
+            <div class="card inspector-card">
+              <div class="card-head small"><span>匹配详情</span><span class="mini-tag">Redis</span></div>
+              <div id="qa-inspector-empty" class="empty-small">发送问题后，这里会显示归一化结果、匹配状态与来源。</div>
+              <div id="qa-inspector" class="hidden">
+                <div class="inspector-row"><span>归一化问题</span><code id="qa-norm">—</code></div>
+                <div class="inspector-row"><span>匹配结果</span><span id="qa-match-badge" class="tag green">命中</span></div>
+                <div class="inspector-row"><span>回答来源</span><b id="qa-source">—</b></div>
+                <div class="inspector-row"><span>回答模式</span><b id="qa-mode">—</b></div>
+                <div class="inspector-note" id="qa-disclaimer"></div>
+              </div>
+            </div>
+            <div class="card strategy-card">
+              <div class="card-head small"><span>匹配策略</span></div>
+              <ol class="steps">
+                <li><b>归一化</b><span>去首尾空白、末尾标点，全角转半角，转小写</span></li>
+                <li><b>Redis 精确匹配</b><span>以 <code>faq:问题</code> 为 key 查找问答对</span></li>
+                <li><b>命中</b><span>直接返回标准答案与规则依据，零 LLM 调用</span></li>
+                <li><b>未命中</b><span>调用 DeepSeek 通用回答，并提示以平台最新规则为准</span></li>
+              </ol>
+            </div>
+            <div class="card faq-mini-card">
+              <div class="card-head small"><span>常见问题</span><span class="mini-tag">点击提问</span></div>
+              <div id="qa-faq-list" class="faq-mini-list"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= Listing Review ================= -->
+      <section id="view-listing" class="view">
+        <div class="page-head">
+          <div><h2>拍品发布审查 Agent</h2><p>规则轨 + 语义轨 + 证书轨，六维合规评分、违规定位；低分（&lt;80）或转人工自动进入审核员低分复核队列</p></div>
+          <span class="pill-soft purple">● 六维评分 · 15 类目</span>
+        </div>
+        <div id="listing-pipeline-banner" class="pipeline-context-banner hidden"></div>
+        <div class="review-layout equal-panels">
+          <div class="card form-card scroll-panel">
+            <div class="card-head">
+              <span>拍品资料</span>
+              <div class="sample-btns" id="listing-samples"></div>
+            </div>
+            <div class="form-body">
+              <div class="field"><label>拍品标题</label><input id="listing-title" class="input" placeholder="请输入拍品标题" /></div>
+              <div class="form-row">
+                <div class="field"><label>所属类目（15 类）</label><select id="listing-category" class="input"></select></div>
+                <div class="field"><label>价格（元）</label><input id="listing-price" class="input" type="number" min="0" placeholder="0" /></div>
+              </div>
+              <div class="field"><label>拍品详情</label><textarea id="listing-desc" class="input" rows="5" placeholder="请输入材质、尺寸、瑕疵、证书等描述"></textarea></div>
+              <div class="field">
+                <label>已具备资质 / 条件</label>
+                <div class="chip-checks" id="listing-quals">
+                  <label class="check-chip"><input type="checkbox" value="食品经营许可证" /><span>食品经营许可证</span></label>
+                  <label class="check-chip"><input type="checkbox" value="品牌授权" /><span>品牌授权</span></label>
+                  <label class="check-chip"><input type="checkbox" value="鉴定证书" /><span>鉴定证书</span></label>
+                  <label class="check-chip"><input type="checkbox" value="质检报告" /><span>质检报告</span></label>
+                  <label class="check-chip"><input type="checkbox" value="保证金已缴" /><span>保证金已缴</span></label>
+                </div>
+              </div>
+              <div class="rule-hint">前置校验：当前商家该类目需已通过资质审核，否则拍品审查会被拦截。</div>
+              <button id="listing-submit" class="btn primary block">开始智能审查<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+            </div>
+          </div>
+          <div class="card result-card scroll-panel" id="listing-result">
+            <div class="empty-state" id="listing-empty">
+              <div class="empty-visual"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M20.6 13.4l-7.2 7.2a2 2 0 01-2.8 0L3 13V3h10l7.6 7.6a2 2 0 010 2.8z"/><circle cx="7.5" cy="7.5" r="1.2"/></svg></div>
+              <h4>等待审查</h4><p>选择左侧示例或填写拍品资料，点击「开始智能审查」查看六维评分与违规清单。</p>
+            </div>
+            <div id="listing-result-body" class="hidden"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= Qualification Audit ================= -->
+      <section id="view-qualification" class="view">
+        <div class="page-head">
+          <div><h2>商家资质审核 Agent</h2><p>上传资质文件 → AI 三轨初筛 → 仅初筛通过才进入审核员确认 → interrupt 暂停 / Command(resume) 恢复</p></div>
+          <span class="pill-soft amber">● AI 初筛 + HitL</span>
+        </div>
+        <div id="qual-pipeline-banner" class="pipeline-context-banner hidden"></div>
+        <div class="review-layout equal-panels">
+          <div class="card form-card scroll-panel">
+            <div class="card-head">
+              <span>资质资料上传</span>
+              <div class="sample-btns" id="qual-samples"></div>
+            </div>
+            <div class="form-body">
+              <div class="field"><label>商家主体名称</label><input id="qual-merchant" class="input" placeholder="请输入营业执照上的商家名称" /></div>
+              <div class="field"><label>申请类目</label><select id="qual-category" class="input"></select></div>
+              <div class="field">
+                <label>上传资质文件（PDF / JPG / PNG，≤10MB）</label>
+                <div class="upload-grid" id="qual-uploads">
+                  <label class="upload-slot"><input type="file" data-doc="营业执照" accept=".pdf,.jpg,.jpeg,.png" /><span class="upload-box"><b>营业执照</b><em data-file-for="营业执照">点击上传</em></span></label>
+                  <label class="upload-slot"><input type="file" data-doc="食品经营许可证" accept=".pdf,.jpg,.jpeg,.png" /><span class="upload-box"><b>食品经营许可证</b><em data-file-for="食品经营许可证">点击上传</em></span></label>
+                  <label class="upload-slot"><input type="file" data-doc="品牌授权书" accept=".pdf,.jpg,.jpeg,.png" /><span class="upload-box"><b>品牌授权书</b><em data-file-for="品牌授权书">点击上传</em></span></label>
+                  <label class="upload-slot"><input type="file" data-doc="质检报告" accept=".pdf,.jpg,.jpeg,.png" /><span class="upload-box"><b>质检报告</b><em data-file-for="质检报告">点击上传</em></span></label>
+                  <label class="upload-slot"><input type="file" data-doc="鉴定证书" accept=".pdf,.jpg,.jpeg,.png" /><span class="upload-box"><b>鉴定证书</b><em data-file-for="鉴定证书">点击上传</em></span></label>
+                </div>
+              </div>
+              <div class="field">
+                <label>结构化条件</label>
+                <div class="chip-checks">
+                  <label class="check-chip"><input type="checkbox" id="qual-deposit" /><span>保证金已缴</span></label>
+                  <label class="check-chip danger"><input type="checkbox" id="qual-expired" /><span>证件已过期</span></label>
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="field"><label>授权书主体名称</label><input id="qual-auth-company" class="input" placeholder="授权书上的被授权方" /></div>
+                <div class="field"><label>品牌名称</label><input id="qual-brand" class="input" placeholder="商品品牌" /></div>
+              </div>
+              <div class="field"><label>授权书品牌名称</label><input id="qual-auth-brand" class="input" placeholder="授权书上的品牌" /></div>
+              <div class="rule-hint">AI 初筛会校验：必传文件、文件格式/文件头、证件有效期、主体/品牌一致性、保证金门槛；不通过不会进入审核员队列。</div>
+              <button id="qual-submit" class="btn primary block">提交资质审核<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+            </div>
+          </div>
+          <div class="card result-card scroll-panel" id="qual-result">
+            <div class="empty-state" id="qual-empty">
+              <div class="empty-visual"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M12 3l7 3v5c0 4.5-2.8 8.3-7 10-4.2-1.7-7-5.5-7-10V6l7-3z"/><path d="M9.2 12.2l2 2 3.6-4"/></svg></div>
+              <h4>等待提交</h4><p>选择左侧样例或填写资质信息并上传文件；AI 初筛通过后提交审核员确认，初筛不通过会直接退回修改。</p>
+            </div>
+            <div id="qual-result-body" class="hidden"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= Appeal ================= -->
+      <section id="view-appeal" class="view">
+        <div class="page-head">
+          <div><h2>违规申诉整改 Agent</h2><p>五阶段状态机；证据提交阶段自动弹出文件上传卡片，上传资料由审核员审核，证据充足可撤销处罚</p></div>
+          <span class="pill-soft rose">● 五阶段状态机</span>
+        </div>
+        <div class="stage-bar" id="appeal-stages"></div>
+        <div class="appeal-layout equal-panels">
+          <div class="card case-card scroll-panel">
+            <div class="card-head"><span>违规案例</span><select id="appeal-case-select" class="input select-sm"></select></div>
+            <div id="appeal-case-info" class="case-info"></div>
+            <button id="appeal-start" class="btn primary block">开始申诉</button>
+            <div id="appeal-review-banner" class="review-banner hidden"></div>
+            <div class="evidence-panel">
+              <div class="card-head small"><span>证据清单</span><span class="mini-tag" id="appeal-evidence-count">0 / 0</span></div>
+              <div id="appeal-evidence-list" class="evidence-list"></div>
+              <div id="appeal-files-list" class="files-list"></div>
+            </div>
+          </div>
+          <div class="card chat-card">
+            <div class="card-head">
+              <div class="chat-title"><div class="agent-avatar amber">A</div><div><b>申诉整改助手</b><span>五阶段状态机 · checkpointer 跨轮记忆</span></div></div>
+              <span class="online-tag"><span class="pulse-dot"></span> 在线</span>
+            </div>
+            <div class="chat-messages" id="appeal-messages">
+              <div class="msg assistant"><div class="msg-avatar amber">A</div><div class="msg-body"><div class="msg-bubble">请选择左侧违规案例并点击「开始申诉」，我会带您走完通知解读、证据提交、事实核验、整改方案和复核报告五个阶段。</div><div class="msg-meta"><span>申诉整改 Agent</span><span>刚刚</span></div></div></div>
+            </div>
+            <div id="appeal-upload-card" class="upload-card hidden">
+              <div class="upload-card-title">📎 证据提交 · 请上传证据文件</div>
+              <div class="upload-card-grid">
+                <label class="upload-slot small"><input type="file" data-evidence-doc="品牌授权书" accept=".pdf,.jpg,.jpeg,.png" /><span class="upload-box"><b>品牌授权书</b><em data-evidence-file-for="品牌授权书">点击上传</em></span></label>
+                <label class="upload-slot small"><input type="file" data-evidence-doc="质检报告" accept=".pdf,.jpg,.jpeg,.png" /><span class="upload-box"><b>质检报告</b><em data-evidence-file-for="质检报告">点击上传</em></span></label>
+                <label class="upload-slot small"><input type="file" data-evidence-doc="整改截图" accept=".pdf,.jpg,.jpeg,.png" /><span class="upload-box"><b>整改截图</b><em data-evidence-file-for="整改截图">点击上传</em></span></label>
+                <label class="upload-slot small"><input type="file" data-evidence-doc="其他证据" accept=".pdf,.jpg,.jpeg,.png" /><span class="upload-box"><b>其他证据</b><em data-evidence-file-for="其他证据">点击上传</em></span></label>
+              </div>
+              <button id="appeal-evidence-upload-btn" class="btn primary small">上传并提交审核员</button>
+            </div>
+            <div class="chat-suggest" id="appeal-quick"></div>
+            <div class="chat-input-row">
+              <input id="appeal-input" class="input" placeholder="输入申诉说明，例如：我提交了品牌授权书和质检报告" autocomplete="off" />
+              <button id="appeal-send" class="btn primary">发送<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg></button>
+            </div>
+          </div>
+        </div>
+        <div id="appeal-report-wrap" class="card report-card hidden"></div>
+      </section>
+
+      <!-- ================= Merchant Mine ================= -->
+      <section id="view-mine" class="view">
+        <div class="page-head">
+          <div><h2>我的</h2><p>店铺信息、已获批经营类目与全部提交记录；审核结果自动同步，无需刷新页面</p></div>
+          <span class="pill-soft purple">● 商家视角 · 自动同步</span>
+        </div>
+        <div class="card mine-hero">
+          <div class="mine-cover"></div>
+          <div class="mine-profile">
+            <div class="mine-avatar" id="mine-avatar">商</div>
+            <div class="mine-main">
+              <div class="mine-name-row"><h3 id="mine-shop">—</h3><span class="mini-tag green">已入驻</span><span class="mini-tag purple" id="mine-role-tag">商家</span></div>
+              <p id="mine-company">—</p>
+              <div class="mine-meta-grid">
+                <div><span>租户平台</span><b id="mine-tenant">—</b></div>
+                <div><span>租户 ID</span><b id="mine-tenant-id">—</b></div>
+                <div><span>店铺 ID</span><b id="mine-merchant-id">—</b></div>
+                <div><span>已获批类目</span><b id="mine-approved-count">—</b></div>
+              </div>
+            </div>
+            <div class="mine-health">
+              <span>店铺合规健康度</span>
+              <b id="mine-health-score">—</b>
+              <div class="health-bar"><i id="mine-health-fill" style="width:0%"></i></div>
+              <em id="mine-health-note">根据资质与审核记录综合评估</em>
+            </div>
+          </div>
+        </div>
+        <div class="mine-stats" id="mine-stats"></div>
+        <div class="mine-grid">
+          <div class="card mine-cats-card">
+            <div class="card-head small"><span>经营类目准入</span><span class="mini-tag" id="mine-cats-count">0 / 15</span></div>
+            <div id="mine-cats" class="mine-cats"></div>
+          </div>
+          <div class="card mine-account-card">
+            <div class="card-head small"><span>账号与权限</span><span class="mini-tag green">Session 隔离</span></div>
+            <div class="mine-account-list">
+              <div><span>登录角色</span><b>商家</b></div>
+              <div><span>登录方式</span><b>Demo 免密登录</b></div>
+              <div><span>数据权限</span><b>仅本租户 / 本店铺</b></div>
+              <div><span>会话与持久化</span><b>Redis Session + 业务状态备份</b></div>
+              <div><span>实时同步</span><b>每 3 秒自动拉取审核结果</b></div>
+            </div>
+          </div>
+        </div>
+        <div class="card mine-records-card">
+          <div class="mine-records-head">
+            <div class="mine-tabs" id="mine-tabs">
+              <button class="mtab active" data-mtab="qualification">资质审核记录 <span id="mine-count-qual">0</span></button>
+              <button class="mtab" data-mtab="listing">拍品审查记录 <span id="mine-count-listing">0</span></button>
+              <button class="mtab" data-mtab="appeal">违规申诉记录 <span id="mine-count-appeal">0</span></button>
+            </div>
+            <span class="section-meta" id="mine-updated">自动同步中</span>
+          </div>
+          <div id="mine-record-list" class="mine-record-list"></div>
+        </div>
+      </section>
+
+      <!-- ================= Reviewer Overview ================= -->
+      <section id="view-reviewer-overview" class="view">
+        <div class="page-head">
+          <div><h2>审核工作台</h2><p>全平台租户与商家店铺视图 · 待办任务总览 · AI 初筛后的高风险事项集中处理</p></div>
+          <span class="pill-soft amber">● 审核员视角 · 全平台</span>
+        </div>
+        <div class="hero reviewer-hero">
+          <div class="hero-grid"></div>
+          <div class="hero-glow hero-glow-a"></div>
+          <div class="hero-content">
+            <div class="hero-eyebrow"><span class="hero-badge">REVIEWER CONSOLE</span> 平台治理 · 审核员工作台</div>
+            <h2>所有租户、所有商家、所有待办<br /><span>一个工作台集中处理</span></h2>
+            <p>查看租户与店铺目录，接收 AI 初筛通过的资质审核、低分拍品复核与申诉证据审核。AI 负责初筛与定位，审核员负责最终判断与责任闭环。</p>
+            <div class="hero-chips">
+              <span class="hero-chip">✦ 全租户 / 全店铺可见</span>
+              <span class="hero-chip">✦ AI 初筛通过才进入待办</span>
+              <span class="hero-chip">✦ 人工确认 / 改判 / 撤销处罚</span>
+            </div>
+          </div>
+        </div>
+        <div class="kpi-grid reviewer-kpis">
+          <div class="kpi-card"><div class="kpi-top"><span class="kpi-icon indigo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 9h1M14 9h1M9 13h1M14 13h1"/></svg></span><span class="kpi-trend">Tenants</span></div><div class="kpi-value" id="rv-tenants">—</div><div class="kpi-label">租户数量</div></div>
+          <div class="kpi-card"><div class="kpi-top"><span class="kpi-icon violet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 9l2-5h14l2 5v2a3 3 0 01-6 0 3 3 0 01-6 0 3 3 0 01-6 0V9z"/><path d="M5 13v7h14v-7"/></svg></span><span class="kpi-trend">Shops</span></div><div class="kpi-value" id="rv-merchants">—</div><div class="kpi-label">商家店铺</div></div>
+          <div class="kpi-card"><div class="kpi-top"><span class="kpi-icon emerald"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l7 3v5c0 4.5-2.8 8.3-7 10-4.2-1.7-7-5.5-7-10V6l7-3z"/><path d="M9.2 12.2l2 2 3.6-4"/></svg></span><span class="kpi-trend">Qualification</span></div><div class="kpi-value" id="rv-pending-qual">—</div><div class="kpi-label">待确认资质审核</div></div>
+          <div class="kpi-card"><div class="kpi-top"><span class="kpi-icon amber"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20.6 13.4l-7.2 7.2a2 2 0 01-2.8 0L3 13V3h10l7.6 7.6a2 2 0 010 2.8z"/><circle cx="7.5" cy="7.5" r="1.2"/></svg></span><span class="kpi-trend">Listing</span></div><div class="kpi-value" id="rv-pending-listings">—</div><div class="kpi-label">低分拍品待复核</div></div>
+          <div class="kpi-card"><div class="kpi-top"><span class="kpi-icon rose"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg></span><span class="kpi-trend">Appeal</span></div><div class="kpi-value" id="rv-pending-appeals">—</div><div class="kpi-label">申诉证据待审核</div></div>
+        </div>
+        <div class="card reviewer-processed">
+          <div class="reviewer-processed-head">
+            <div><h3>审核处理统计</h3><p>审核员已处理任务累计 · 待办变化自动刷新</p></div>
+            <span class="pill-soft green">● 实时更新</span>
+          </div>
+          <div class="processed-grid">
+            <div class="processed-card total">
+              <span class="processed-label">累计处理总数</span>
+              <b id="rv-processed-total">0</b>
+              <em>资质审核 + 拍品复核 + 申诉证据</em>
+            </div>
+            <div class="processed-card">
+              <div class="processed-top"><span class="kpi-icon emerald"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l7 3v5c0 4.5-2.8 8.3-7 10-4.2-1.7-7-5.5-7-10V6l7-3z"/><path d="M9.2 12.2l2 2 3.6-4"/></svg></span><span class="mini-tag">Qualification</span></div>
+              <b id="rv-processed-qual">0</b>
+              <span class="processed-label">资质审核已处理</span>
+              <em>通过 <i id="rv-qual-approved">0</i> · 驳回 <i id="rv-qual-rejected">0</i></em>
+            </div>
+            <div class="processed-card">
+              <div class="processed-top"><span class="kpi-icon amber"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20.6 13.4l-7.2 7.2a2 2 0 01-2.8 0L3 13V3h10l7.6 7.6a2 2 0 010 2.8z"/><circle cx="7.5" cy="7.5" r="1.2"/></svg></span><span class="mini-tag">Listing</span></div>
+              <b id="rv-processed-listings">0</b>
+              <span class="processed-label">低分拍品已复核</span>
+              <em>通过 <i id="rv-listing-approved">0</i> · 驳回 <i id="rv-listing-rejected">0</i></em>
+            </div>
+            <div class="processed-card">
+              <div class="processed-top"><span class="kpi-icon rose"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg></span><span class="mini-tag">Appeal</span></div>
+              <b id="rv-processed-appeals">0</b>
+              <span class="processed-label">申诉证据已审核</span>
+              <em>撤销处罚 <i id="rv-appeal-revoked">0</i> · 维持处罚 <i id="rv-appeal-maintained">0</i></em>
+            </div>
+          </div>
+        </div>
+        <div class="charts-grid">
+          <div class="card chart-card"><div class="card-head small"><span>平台治理能力雷达</span><span class="mini-tag purple">全平台</span></div><div id="reviewer-radar" class="chart-body"></div></div>
+          <div class="card chart-card"><div class="card-head small"><span>近 7 日审核处理趋势</span><span class="mini-tag green">Trend</span></div><div id="reviewer-trend" class="chart-body"></div></div>
+        </div>
+        <div class="reviewer-grid">
+          <div class="card tenant-card">
+            <div class="card-head"><span>租户与商家店铺目录（全平台）</span><span class="mini-tag" id="rv-tenant-meta">—</span></div>
+            <div id="reviewer-tenants" class="tenant-list"></div>
+          </div>
+          <div class="card pending-card">
+            <div class="card-head"><span>待办任务</span><button class="btn small primary" id="go-reviewer-inbox">进入审核任务 →</button></div>
+            <div id="reviewer-pending-summary" class="pending-summary"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= Reviewer Inbox ================= -->
+      <section id="view-reviewer-inbox" class="view">
+        <div class="page-head">
+          <div><h2>审核任务</h2><p>资质审核（仅 AI 初筛通过） / 低分拍品复核 / 申诉证据审核，全部数据持久化在 Redis</p></div>
+          <span class="pill-soft amber">● 待办任务</span>
+        </div>
+        <div class="reviewer-tabs" id="reviewer-tabs">
+          <button class="rtab active" data-rtab="qual">资质审核 <span id="tab-count-qual">0</span></button>
+          <button class="rtab" data-rtab="listing">低分拍品 <span id="tab-count-listing">0</span></button>
+          <button class="rtab" data-rtab="appeal">申诉证据 <span id="tab-count-appeal">0</span></button>
+        </div>
+        <div id="reviewer-task-list" class="reviewer-task-list"></div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<div id="toast-container"></div>
+<script src="/static/app.js"></script>
+</body>
+</html>
